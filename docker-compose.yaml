@@ -4,10 +4,10 @@ name: litellm
 
 services:
   litellm:
-    image: litellm/litellm:main-stable # Docker Hub (docker.litellm.ai fails TLS behind corporate proxy)
+    image: litellm/litellm:main-stable # Docker Hub (docker.litellm.ai can fail TLS verification behind a TLS-inspecting proxy)
     command: ["--config", "/app/config.yaml", "--port", "4000"]
     ports:
-      - "127.0.0.1:4000:4000" # only reachable from this machine
+      - "127.0.0.1:4000:4000" # bound to localhost only
     env_file: .env
     environment:
       DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}"

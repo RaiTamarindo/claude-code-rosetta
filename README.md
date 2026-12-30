@@ -60,8 +60,8 @@ or any `github_copilot/<id>`. After editing `config.yaml`, run `docker compose r
 
 ## Notes
 
-- The image comes from Docker Hub (`litellm/litellm`). `docker.litellm.ai` failed TLS
-  verification on this network.
+- The image comes from Docker Hub (`litellm/litellm`) rather than `docker.litellm.ai`,
+  which can fail TLS verification on networks with a TLS-inspecting proxy.
 - `drop_params: true` silently drops Anthropic-only features (for example extended thinking
   and prompt caching) that Copilot does not support.
 - Auto mode works via `CLAUDE_CODE_AUTO_MODE_SERVER=0` (set by `claude-env.sh`). Copilot
@@ -70,6 +70,6 @@ or any `github_copilot/<id>`. After editing `config.yaml`, run `docker compose r
 - `CLAUDE_CODE_MAX_CONTEXT_TOKENS=200000` (set by `claude-env.sh`) tells Claude Code the
   context size of the `copilot-*` aliases, which it doesn't recognize. 200k is Copilot's
   prompt limit for Opus/Sonnet 5.5; check with `list-copilot-models.sh` if you change models.
-- Log the proxy in with the GitHub account that holds your Copilot seat (the company
-  account `237920_aaemu`, not `rtamarindo-aa`, which only has Copilot Free).
+- Log the proxy in with the GitHub account that actually holds your Copilot seat (for
+  example a work account), not another account of yours that only has Copilot Free.
 - To log in again (expired token, lost license, other account): `./scripts/copilot-login.sh --force`.
