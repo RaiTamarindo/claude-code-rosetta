@@ -1,0 +1,41 @@
+# Secrets live in .env (git-ignored). Copy .env.example -> .env or run ./scripts/setup.sh
+# Pinned so the containers and the postgres_data volume keep their names regardless of the folder name.
+name: litellm
+
+services:
+  litellm:
+    image: litellm/litellm:main-stable # Docker Hub (docker.litellm.ai fails TLS behind corporate proxy)
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    ports:
+      - "127.0.0.1:4000:4000" # only reachable from this machine
+    env_file: .env
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}"
+      STORE_MODEL_IN_DB: "True"
+      # GitHub Copilot OAuth tokens are persisted here so the device login survives restarts
+      GITHUB_COPILOT_TOKEN_DIR: /copilot-auth
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./.copilot-auth:/copilot-auth
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

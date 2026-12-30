@@ -1,0 +1,36 @@
+# LiteLLM proxy config: exposes GitHub Copilot models behind an Anthropic-compatible
+# /v1/messages endpoint so Claude Code can use them.
+#
+# Claude Code is pointed at the aliases below (copilot-opus / copilot-sonnet / copilot-haiku)
+# by scripts/claude-env.sh. To change which Copilot model backs an alias, edit `model:` only.
+# Run ./scripts/list-copilot-models.sh to see which model IDs your subscription offers.
+# Don't add Copilot headers (Editor-Version, Copilot-Integration-Id) via extra_headers:
+# LiteLLM sends them already, and its merge is case-sensitive, so you'd end up with
+# duplicates that Copilot rejects ("unknown Copilot-Integration-Id").
+
+model_list:
+  - model_name: copilot-opus
+    litellm_params:
+      model: github_copilot/claude-opus-5.5
+
+  - model_name: copilot-sonnet
+    litellm_params:
+      model: github_copilot/claude-sonnet-5.5
+
+  - model_name: copilot-haiku
+    litellm_params:
+      model: github_copilot/claude-haiku-5.5
+
+  # Any other Copilot model can be used directly, e.g. `/model github_copilot/gpt-5` in Claude Code
+  - model_name: github_copilot/*
+    litellm_params:
+      model: github_copilot/*
+
+litellm_settings:
+  # Claude Code sends Anthropic-only params (thinking, cache_control, betas...) that Copilot
+  # doesn't accept; drop them instead of failing the request.
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
